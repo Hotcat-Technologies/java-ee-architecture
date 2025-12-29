@@ -23,20 +23,13 @@ public class EmployeeServlet extends HttpServlet{
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String nic = req.getParameter("nic");
 
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
-
         if (nic == null || nic.isEmpty()) {
-
             List<EmployeeDto> allEmployee = service.getAllEmployee();
             String json = gson.toJson(allEmployee);
             resp.getWriter().write(json);
-
         }
         else {
-
             EmployeeDto employee = service.searchEmployee(nic);
-
             if (employee != null) {
                 String json = gson.toJson(employee);
                 resp.getWriter().write(json);
@@ -52,12 +45,11 @@ public class EmployeeServlet extends HttpServlet{
         EmployeeDto employeeDto = gson.fromJson(req.getReader(), EmployeeDto.class);
         EmployeeDto savedEmployee = service.saveEmployee(employeeDto);
 
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
         if (savedEmployee != null) {
-            resp.getWriter().write("Employee save successfully");
+            resp.setStatus(HttpServletResponse.SC_CREATED);
+            resp.getWriter().write("Employee created successfully");
         } else {
-            resp.getWriter().write("Failed to save employee");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 
@@ -65,9 +57,6 @@ public class EmployeeServlet extends HttpServlet{
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         EmployeeDto employeeDto = gson.fromJson(req.getReader(), EmployeeDto.class);
         EmployeeDto updated = service.updateEmployee(employeeDto);
-
-        resp.setContentType("text/plain");
-        resp.setCharacterEncoding("UTF-8");
 
         if (updated != null) {
             resp.getWriter().write("Employee updated successfully");
@@ -89,8 +78,6 @@ public class EmployeeServlet extends HttpServlet{
             }
         }
 
-        resp.setContentType("text/plain");
-        resp.setCharacterEncoding("UTF-8");
         resp.getWriter().write(result ? "Employee deleted successfully" : "Invalid or missing Employee NIC");
     }
 }
